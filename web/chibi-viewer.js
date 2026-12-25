@@ -23,17 +23,17 @@ function displayName(entry) { return entry.display_name || (entry.id && entry.ou
 function searchable(text) { return text.normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase(); }
 function showCharacters() {
   const query = searchable($('#character-search').value.trim());
-  const matches = characters.filter(character => searchable(`${character.name} ${character.id} ${character.outfits.map(entry => `${entry.name_jp || ''} ${entry.outfit} ${entry.outfit_jp || ''}`).join(' ')}`).includes(query));
-  options($('#character'), matches.length ? matches.map(character => [character.id, character.name]) : [['', 'No matching characters']]);
+  const matches = characters.filter(character => searchable(`${character.name} ${character.id} ${character.outfits.map(entry => `${entry.name_en || ''} ${entry.name_jp || ''} ${entry.outfit} ${entry.outfit_jp || ''}`).join(' ')}`).includes(query));
+  options($('#character'), matches.length ? matches.map(character => [character.id, character.name]) : [['', '没有匹配的角色']]);
   $('#character').disabled = !matches.length;
   const currentId = currentEntry ? characterKey(currentEntry) : '';
   if (matches.some(character => character.id === currentId)) $('#character').value = currentId;
-  else if (matches.length && (currentEntry || query)) $('#character').add(new Option('Choose a character', '', true, true), 0);
+  else if (matches.length && (currentEntry || query)) $('#character').add(new Option('请选择角色', '', true, true), 0);
 }
 function showOutfits(characterId, preferredId) {
   const character = characters.find(entry => entry.id === characterId);
   const outfits = character?.outfits || [];
-  options($('#outfit'), outfits.length ? outfits.map(entry => [entry.id, entry.outfit]) : [['', 'Choose a character first']]);
+  options($('#outfit'), outfits.length ? outfits.map(entry => [entry.id, entry.outfit]) : [['', '先选一个角色']]);
   $('#outfit').disabled = outfits.length < 2;
   const selected = outfits.find(entry => entry.id === preferredId) || outfits.find(entry => entry.costume === '00') || outfits[0];
   if (selected) { $('#outfit').value = selected.id; $('#outfit').title = displayName(selected); }
@@ -42,7 +42,7 @@ function showOutfits(characterId, preferredId) {
 function showMotions() {
   const category = $('#motion-category').value;
   const labels = currentEntry?.animation_labels || {}, groups = currentEntry?.animation_groups || {};
-  const matching = scene.clips.map((clip, index) => ({clip, index, group: groups[clip.name] || 'Other'}))
+  const matching = scene.clips.map((clip, index) => ({clip, index, group: groups[clip.name] || '其他'}))
     .filter(entry => !category || entry.group === category);
   const select = $('#animation');
   select.replaceChildren();
@@ -52,9 +52,9 @@ function showMotions() {
       const section = document.createElement('optgroup'); section.label = group;
       sections.set(group, section); select.append(section);
     }
-    sections.get(group).append(new Option(labels[clip.name] || clip.name || `Motion ${index + 1}`, index));
+    sections.get(group).append(new Option(labels[clip.name] || clip.name || `动作 ${index + 1}`, index));
   }
-  if (!matching.length) select.add(new Option('No animation clips in this file', ''));
+  if (!matching.length) select.add(new Option('这个文件里没有动作', ''));
   const selected = matching.find(entry => entry.index === scene.clipIndex) || matching[0];
   if (selected) {
     select.value = String(selected.index);
@@ -83,7 +83,7 @@ function showExpressions(enabled) {
   $('#expressions').replaceChildren(...names.map(name => {
     const button = document.createElement('button');
     button.dataset.expression = name;
-    button.textContent = name.charAt(0).toUpperCase() + name.slice(1).replaceAll('_', ' ');
+    button.textContent = ({neutral:'平静',smile:'微笑',happy:'开心',laughing:'大笑',determined:'坚定',angry:'生气',shy:'害羞',sad:'难过',sleepy:'困倦',annoyed:'不耐烦',surprised:'惊讶',excited:'兴奋',shocked:'震惊',dizzy:'晕乎乎',flustered:'慌张',unimpressed:'无语',pouting:'嘟嘴',kiss:'飞吻',drooling:'流口水',smug:'得意',worried:'担心',tired:'疲惫',delighted:'喜悦',puzzled:'困惑'})[name] || name;
     button.disabled = !enabled;
     button.setAttribute('aria-pressed', String(name === scene.expression));
     button.onclick = () => chooseExpression(name, true);
@@ -94,7 +94,7 @@ function showExpressions(enabled) {
 }
 function syncPlayback() {
   const button = $('#play-pause');
-  const label = scene.playing ? 'Pause animation' : 'Play animation';
+  const label = scene.playing ? '暂停动作' : '播放动作';
   button.dataset.playing = String(scene.playing);
   button.setAttribute('aria-label', label);
   button.title = label;
@@ -102,19 +102,19 @@ function syncPlayback() {
 
 // GLB imports are self-contained: loading one must not request remote files or local API routes.
 function inspectGlb(buffer) {
-  if (buffer.byteLength > maxBytes) throw new Error('Please use a GLB smaller than 80 MB.');
-  if (buffer.byteLength < 20) throw new Error('This is not a complete GLB file.');
+  if (buffer.byteLength > maxBytes) throw new Error('请使用小于 80 MB 的 GLB 文件。');
+  if (buffer.byteLength < 20) throw new Error('这不是一个完整的 GLB 文件。');
   const view = new DataView(buffer);
-  if (view.getUint32(0, true) !== 0x46546c67 || view.getUint32(4, true) !== 2 || view.getUint32(8, true) !== buffer.byteLength) throw new Error('Please choose a valid glTF 2 GLB file.');
+  if (view.getUint32(0, true) !== 0x46546c67 || view.getUint32(4, true) !== 2 || view.getUint32(8, true) !== buffer.byteLength) throw new Error('请选择有效的 glTF 2 GLB 文件。');
   const length = view.getUint32(12, true);
-  if (view.getUint32(16, true) !== 0x4e4f534a || length > buffer.byteLength - 20) throw new Error('The GLB metadata is incomplete.');
+  if (view.getUint32(16, true) !== 0x4e4f534a || length > buffer.byteLength - 20) throw new Error('GLB 元数据不完整。');
   let data;
   try { data = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length))); }
-  catch { throw new Error('The GLB metadata could not be read.'); }
+  catch { throw new Error('GLB 元数据读不出来。'); }
   for (const resource of [...(data.buffers || []), ...(data.images || [])]) {
-    if (resource.uri && !resource.uri.startsWith('data:')) throw new Error('Please export a self-contained GLB with its textures embedded.');
+    if (resource.uri && !resource.uri.startsWith('data:')) throw new Error('请导出自带贴图的完整 GLB（贴图内嵌）。');
   }
-  if ((data.extensionsRequired || []).some(name => /draco|meshopt|basisu/.test(name))) throw new Error('This preview needs an uncompressed GLB. Export without Draco, meshopt or KTX2 compression.');
+  if ((data.extensionsRequired || []).some(name => /draco|meshopt|basisu/.test(name))) throw new Error('这里需要未压缩的 GLB。导出时不要用 Draco、meshopt 或 KTX2 压缩。');
   return data;
 }
 
@@ -125,28 +125,28 @@ async function loadModel(entry, file) {
   pendingFetch = new AbortController();
   if (!file && currentEntry === entry && scene.model) {
     $('#loading').hidden = $('#message').hidden = true;
-    status('Ready', 'ready');
+    status('就绪', 'ready');
     return;
   }
   $('#loading').hidden = false;
-  $('#loading-text').textContent = file ? 'Opening your character…' : 'Downloading your character…';
+  $('#loading-text').textContent = file ? '正在打开你的角色…' : '正在下载角色…';
   $('#message').hidden = true;
-  status('Loading');
+  status('加载中');
   try {
     let buffer;
     if (file) {
-      if (file.size > maxBytes) throw new Error('Please use a GLB smaller than 80 MB.');
+      if (file.size > maxBytes) throw new Error('请使用小于 80 MB 的 GLB 文件。');
       buffer = await file.arrayBuffer();
     } else {
       const response = await fetch(entry.model_url, {signal: pendingFetch.signal});
-      if (!response.ok) throw new Error('This character is unavailable. Refresh the character list to try again.');
-      if (Number(response.headers.get('content-length')) > maxBytes) throw new Error('Please use a GLB smaller than 80 MB.');
+      if (!response.ok) throw new Error('这个角色暂时加载不了。刷新角色列表再试。');
+      if (Number(response.headers.get('content-length')) > maxBytes) throw new Error('请使用小于 80 MB 的 GLB 文件。');
       buffer = await response.arrayBuffer();
     }
     const json = inspectGlb(buffer);
     entry.physics = json.extras?.umaPhysics;
     if (token !== loadToken) return;
-    $('#loading-text').textContent = 'Preparing your character…';
+    $('#loading-text').textContent = '正在准备角色…';
     const gltf = await new GLTFLoader().parseAsync(buffer, '');
     if (token !== loadToken) { disposeModel(gltf.scene); return; }
     if (file) {
@@ -168,32 +168,32 @@ async function loadModel(entry, file) {
     $('#stage-name').textContent = displayName(entry);
     $('#outfit').title = displayName(entry);
     const groups = entry.animation_groups || {};
-    const categories = [...new Set(scene.clips.map(clip => groups[clip.name] || 'Other'))];
-    options($('#motion-category'), [['', 'All motions'], ...categories.map(name => [name, name])]);
+    const categories = [...new Set(scene.clips.map(clip => groups[clip.name] || '其他'))];
+    options($('#motion-category'), [['', '全部动作'], ...categories.map(name => [name, name])]);
     $('#motion-category').disabled = categories.length < 2;
     showMotions();
     $('#animation').disabled = $('#play-pause').disabled = $('#timeline').disabled = $('#speed').disabled = !scene.clips.length;
-    $('#clip-count').textContent = `${scene.clips.length} clip${scene.clips.length === 1 ? '' : 's'}`;
+    $('#clip-count').textContent = `${scene.clips.length} 个动作`;
     for (const id of ['reset-camera', 'save-image', 'turntable']) $(`#${id}`).disabled = false;
     viewport.querySelectorAll('[data-pan], #camera-pan-mode').forEach(button => { button.disabled = false; });
     $('#save-gif').disabled = !scene.clips.length;
     $('#cloth-physics').disabled = !stats.physics;
     $('#cloth-physics').checked = scene.physicsEnabled;
-    $('#physics-note').textContent = stats.physics ? 'Sleeves, hair and clothing follow the motion. Included in GIFs.' : 'Secondary motion becomes available with cloth data in the character export.';
+    $('#physics-note').textContent = stats.physics ? '袖子、头发和衣服会跟着动作动，导出的 GIF 里也包含。' : '这个角色没有布料物理数据，次级运动不可用。';
     showExpressions(stats.faceControls);
     $('#blink').disabled = !stats.faceControls;
     $('#face-note').hidden = stats.faceControls;
-    $('#model-details').textContent = `${stats.meshes} meshes · ${stats.triangles.toLocaleString()} triangles · ${stats.bones} bones · ${stats.animations} animations · ${(buffer.byteLength / 1048576).toFixed(1)} MB. ${file ? 'Opened in your browser; no file uploaded.' : 'Loaded from the character library.'}`;
+    $('#model-details').textContent = `${stats.meshes} 个网格 · ${stats.triangles.toLocaleString()} 个三角面 · ${stats.bones} 根骨骼 · ${stats.animations} 个动作 · ${(buffer.byteLength / 1048576).toFixed(1)} MB。${file ? '在浏览器里打开，没有上传文件。' : '从角色库加载。'}`;
     viewport.dataset.loaded = 'true';
     viewport.dataset.model = entry.id || '';
     viewport.dataset.animations = String(stats.animations);
     if (entry.id) { try { localStorage.setItem(selectionKey(libraryRegion), entry.id); } catch { } }
     syncPlayback();
-    status('Ready', 'ready');
+    status('就绪', 'ready');
   } catch (err) {
     if (token !== loadToken || err.name === 'AbortError') return;
-    error(err.message || 'The character could not be opened. Try another GLB file.');
-    status(currentEntry ? 'Previous character kept' : 'Could not load', 'error');
+    error(err.message || '这个角色打不开，换个 GLB 文件试试。');
+    status(currentEntry ? '已保留上一个角色' : '加载失败', 'error');
   } finally {
     if (token === loadToken) $('#loading').hidden = true;
   }
@@ -201,11 +201,11 @@ async function loadModel(entry, file) {
 
 function syncLibraryButton() {
   const button = $('#library-toggle');
-  const next = libraryRegion === 'jp' ? 'Global' : 'JP';
-  button.title = `Switch to the ${next} library`;
+  const next = libraryRegion === 'jp' ? '国际服' : '日服';
+  button.title = `切换到${next}角色库`;
   button.setAttribute('aria-label', button.title);
   button.setAttribute('aria-pressed', String(libraryRegion === 'jp'));
-  $('#library-region-label').textContent = libraryRegion === 'jp' ? 'JP' : 'Global';
+  $('#library-region-label').textContent = libraryRegion === 'jp' ? '日服' : '国际服';
   button.disabled = refreshing || !library.some(entry => inLibrary(entry, libraryRegion === 'jp' ? 'global' : 'jp'));
   document.documentElement.dataset.libraryRegion = libraryRegion;
 }
@@ -221,7 +221,7 @@ async function showLibrary(switching = false) {
   });
   characters = [...grouped.values()].sort((a, b) => a.name.localeCompare(b.name));
   characters.forEach(character => character.outfits.sort((a, b) => (a.costume || '').localeCompare(b.costume || '')));
-  $('#library-count').textContent = `${libraryRegion === 'jp' ? 'JP' : 'Global'} · ${characters.length} character${characters.length === 1 ? '' : 's'} · ${models.length} outfit${models.length === 1 ? '' : 's'}`;
+  $('#library-count').textContent = `${libraryRegion === 'jp' ? '日服' : '国际服'} · ${characters.length} 个角色 · ${models.length} 套服装`;
   showCharacters();
   let savedId;
   try { savedId = localStorage.getItem(selectionKey(libraryRegion)); } catch { }
@@ -237,8 +237,8 @@ async function showLibrary(switching = false) {
     await loadModel(selected);
   } else if (currentEntry) {
     $('#character').add(new Option(currentEntry.name, '', true, true));
-    options($('#outfit'), [['', currentEntry.outfit || 'Outfit from file']]); $('#outfit').disabled = true;
-  } else { showOutfits(''); status('Waiting for a character'); }
+    options($('#outfit'), [['', currentEntry.outfit || '文件里的服装']]); $('#outfit').disabled = true;
+  } else { showOutfits(''); status('等待选择角色'); }
   void logo.setLibrary(library);
 }
 
@@ -248,12 +248,12 @@ async function refreshModels() {
   $('#refresh-models').disabled = true;
   syncLibraryButton();
   try {
-    const response = await fetch('/api/chibi-models');
-    if (!response.ok) throw new Error('The character list is unavailable. You can still open a GLB file.');
+    const response = await fetch('api/chibi-models.json');
+    if (!response.ok) throw new Error('角色列表加载不了，你仍然可以打开本地 GLB 文件。');
     library = (await response.json()).models || [];
     if (library.length && !library.some(entry => inLibrary(entry, libraryRegion))) libraryRegion = library[0].available_in?.[0] || library[0].region || 'global';
     await showLibrary();
-  } catch (err) { error(err.message); status('Character list unavailable', 'error'); }
+  } catch (err) { error(err.message); status('角色列表不可用', 'error'); }
   finally { refreshing = false; $('#refresh-models').disabled = false; syncLibraryButton(); }
 }
 
@@ -267,8 +267,8 @@ async function switchLibrary() {
 
 function openFile(file) {
   if (!file) return;
-  if (!/\.glb$/i.test(file.name)) { error('Choose a self-contained .glb file to open in the viewer.'); return; }
-  const entry = {name: file.name.replace(/\.glb$/i, '').replace(/[_-]/g, ' '), outfit: 'Opened from a file'};
+  if (!/\.glb$/i.test(file.name)) { error('请选择自带贴图的 .glb 文件打开。'); return; }
+  const entry = {name: file.name.replace(/\.glb$/i, '').replace(/[_-]/g, ' '), outfit: '从文件打开'};
   loadModel(entry, file).then(() => {
     if (currentEntry !== entry) return;
     for (const option of [...$('#character').options]) if (!option.value) option.remove();
@@ -320,9 +320,9 @@ try {
   });
   await refreshModels();
 } catch (err) {
-  status('3D unavailable', 'error');
+  status('3D 不可用', 'error');
   $('#loading').hidden = true;
   $('#empty-state').hidden = true;
-  error('This browser could not start 3D rendering. Enable hardware acceleration or try a browser with WebGL 2 support.');
+  error('这个浏览器启动不了 3D 渲染。开启硬件加速，或换一个支持 WebGL 2 的浏览器。');
   $('#open-model').disabled = true;
 }
