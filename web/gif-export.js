@@ -1,12 +1,12 @@
 export function gifSettings(scene, {size, shape, fps, duration, orbit}) {
-  if (!scene.action) throw new Error('Choose an animated character first.');
+  if (!scene.action) throw new Error('先选一个带动作的角色。');
   size = Number(size); fps = Number(fps);
-  if (![256, 512, 768].includes(size) || ![10, 20, 25].includes(fps)) throw new Error('Choose a supported GIF size and frame rate.');
+  if (![256, 512, 768].includes(size) || ![10, 20, 25].includes(fps)) throw new Error('请选择支持的 GIF 尺寸和帧率。');
   const aspect = {square: 1, portrait: .75, wide: 4 / 3}[shape];
-  if (!aspect) throw new Error('Choose a GIF shape.');
+  if (!aspect) throw new Error('请选择 GIF 形状。');
   const seconds = duration === 'loop' ? scene.action.getClip().duration / (scene.speed || 1) : Number(duration);
   if (!Number.isFinite(seconds) || seconds < .1 || seconds > 20)
-    throw new Error('Choose a duration up to 20 seconds. This animation is too long for one complete cycle.');
+    throw new Error('时长最多 20 秒。这个动作的一个完整周期太长了。');
   const width = Math.round(size * Math.min(1, aspect)), height = Math.round(size / Math.max(1, aspect));
   const frames = Math.max(2, Math.round(seconds * fps));
   return {width, height, frames, seconds, orbit: Boolean(orbit), transparent: scene.stage.background === 'transparent'};
@@ -17,7 +17,7 @@ export async function createGif(scene, settings, {signal, progress = () => {}} =
   signal?.throwIfAborted();
   const worker = new Worker(new URL('./gif-worker.js', import.meta.url), {type: 'module'});
   let rejectPending = null, capture = null;
-  const abortError = () => new DOMException('Export cancelled.', 'AbortError');
+  const abortError = () => new DOMException('导出已取消。', 'AbortError');
   const abort = () => rejectPending?.(abortError());
   signal?.addEventListener('abort', abort, {once: true});
   const request = (message, transfer = []) => new Promise((resolve, reject) => {
@@ -28,10 +28,10 @@ export async function createGif(scene, settings, {signal, progress = () => {}} =
       if (error) reject(error); else resolve(value);
     };
     rejectPending = error => finish(error);
-    timeout = setTimeout(() => finish(new Error('GIF encoding timed out. Try a smaller image or shorter duration.')), 30000);
+    timeout = setTimeout(() => finish(new Error('GIF 编码超时。试试更小的尺寸或更短的时长。')), 30000);
     worker.onmessage = ({data}) => finish(data.type === 'error' ? new Error(data.message) : null, data);
-    worker.onerror = event => { event.preventDefault(); finish(new Error('The GIF encoder could not run. Reload the viewer and try again.')); };
-    worker.onmessageerror = () => finish(new Error('The browser could not read an encoded frame.'));
+    worker.onerror = event => { event.preventDefault(); finish(new Error('GIF 编码器运行不了。刷新页面再试。')); };
+    worker.onmessageerror = () => finish(new Error('浏览器读不了编码后的帧。'));
     if (signal?.aborted) { finish(abortError()); return; }
     try { worker.postMessage(message, transfer); } catch (error) { finish(error); }
   });
