@@ -24,7 +24,7 @@ self.onmessage = ({data}) => {
       self.postMessage({type: 'finished', bytes: bytes.buffer}, [bytes.buffer]);
       encoder = null;
       return;
-    } else throw new Error('Unknown GIF operation.');
+    } else throw new Error('未知的 GIF 操作。');
     self.postMessage({type: 'ready'});
   } catch (error) { self.postMessage({type: 'error', message: error.message || 'GIF encoding failed.'}); }
 };
