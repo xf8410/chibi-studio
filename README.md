@@ -1,215 +1,65 @@
-# Chibi Studio
+# Q版马娘工作室（Chibi Studio 汉化版）
 
-A browser studio for Umamusume chibis. Pick a character and outfit, choose an
-animation and expression, and save the result as a GIF or PNG.
+在浏览器里选赛马娘 Q 版角色和服装，挑动作与表情，布置舞台和灯光，
+最后导出透明 PNG 或循环 GIF。不用安装，打开就能用。
 
-[Open Chibi Studio](https://chibi.daftuyda.moe/) in your browser. No installation
-is needed to use the hosted studio.
+**在线使用（博客版）：https://xf8410.github.io/chibi/**
 
-![Chibi Studio in dark mode](docs/studio.png)
+## 汉化说明（2026-12-26）
 
-## Run
+本仓库克隆自 [daftuyda/chibi-studio](https://github.com/daftuyda/chibi-studio)
+（上游头 `e7f7cf5`），在此基础上全汉化：
 
-Requires **Python 3.10 or newer** and a browser with **WebGL 2** support.
-From the project folder:
+- 界面全部中文：角色 / 服装 / 动作 / 表情 / 次级运动 / 舞台 / 灯光 / GIF 导出，
+  含按钮提示、状态文字和全部报错信息（160 条替换，脚本 `localize.py` 可复跑校验）。
+- 角色名中文：135 个角色用中文社区通行译名（如东海帝王、黄金船、无声铃鹿），
+  搜索同时支持中文 / 日文 / 英文名；服装名保留日文原名。
+- 动作名中文：每套服装 112–117 个动作的标签与分类全部中文
+  （待机 / 奔跑 / 跳舞 / 打招呼 / 反应 / 姿势 / 日常活动 / 角色专属）。
+- 表情名中文：24 种表情（平静 / 微笑 / 开心 / 大笑 / 坚定 / 生气 / 害羞等）。
+- 角色库：日服 135 个角色 / 270 套服装，国际服 69 个角色 / 109 套服装，
+  顶栏地球按钮切换；同一批日服模型，国际服只显示那边已实装的。
+- 模型托管：270 套优化版 GLB 共约 1.48 GB，放不进单个 GitHub Pages 站，
+  分仓存放在 `xf8410/chibi-models-01` 至 `chibi-models-06`，
+  经 jsDelivr 分发（原站模型无跨域头，博客里直接加载会被浏览器拦截）。
+  界面代码与角色目录本体在博客自托管，不再嵌入原站。
+- 代码逻辑未改：标识符、JSON 字段、动作内部名、文件名不翻译（改了会断接口）。
 
-```sh
-python viewer.py
-```
+## 怎么用
 
-Open [localhost:8084](http://localhost:8084). The included character library
-loads automatically. The viewer uses Python's standard library and bundled
-browser dependencies, so there is no package installation or frontend build
-step to start it.
+1. **选角色**：右侧「角色」区先切到日服（地球按钮），搜索框输入中文名
+   （如「东海帝王」）或日文 / 英文名，再选服装。也可以点「打开 GLB 文件」
+   载入自己的模型，文件只在浏览器里打开、不上传。
+2. **选动作**：「动作」区浏览全部动作，奔跑动作是「奔跑」。
+   可以暂停、拖进度、改播放速度（0.5× / 1× / 1.5× / 2×）。
+3. **选表情**：「表情」区 24 种表情，可开「表情跟随动作」和「自然眨眼」。
+4. **头发衣服物理**：「次级运动」开关让袖子、头发、衣服跟着动。
+5. **布置舞台**：「你的舞台」区选背景（纯色 / 渐变 / 自己的图片 / 透明），
+   开关平台、阴影、地面网格，调平台颜色大小；「灯光」区调补光、主光、
+   光色、方向和高度，关灯保留贴图原色。顶栏可切深色 / 浅色模式。
+6. **转相机**：拖动旋转，右键拖动平移，滚轮或双指缩放；方向键移动相机；
+   「移动」按钮把拖动改成移相机；也可开「相机缓慢环绕」。
+7. **导出**：「保存 PNG」出透明底图片（边缘平滑）；「制作 GIF」选形状
+   （方形 / 竖版 / 横版）、尺寸（256 / 512 / 768 像素）、帧率
+   （10 / 20 / 25 fps）、时长（一个动作周期 / 2 / 4 / 6 / 10 秒），
+   可勾「包含相机完整转一圈」，然后「下载 GIF」。
+   GIF 透明是硬边缘，想要平滑透明边缘用 PNG。
 
-## Make something
+界面主题和舞台设置会记在浏览器里；你打开的角色文件和背景图都在本地处理。
 
-- **Character and outfit:** switch between Global and JP beside the theme
-  button. Browse alternate outfit titles, search in English or Japanese,
-  or open your own GLB file. The GitHub button opens this repository.
-- **Motion and expression:** choose from 112–117 motions per outfit and 24
-  expressions. Pause, scrub, change speed, match expressions to the motion,
-  and enable natural blinking.
-- **Secondary motion:** add movement to sleeves, hair and clothing using the
-  exported cloth data. Agnes Tachyon's **Character pose 00 res01** is a good
-  example of sleeve movement.
-- **Stage:** choose a solid colour, gradient, image or transparent background.
-  Toggle the platform, shadows and grid, and adjust the platform and lights.
-  Drag to orbit, right-drag to move, scroll to zoom, or enable a slow camera
-  turn. The camera arrows move left, right, up and down. **Move** switches
-  ordinary dragging to camera movement; touchscreens also support two-finger
-  movement. Arrow keys move the camera when the preview has focus.
-- **Export:** save a transparent PNG or a looping GIF. GIF settings include
-  size, shape, frame rate, duration and a full camera turn. Your expression,
-  physics and stage settings are included.
-- **Appearance:** switch between light and dark mode. Wide screens show the
-  controls beside the preview; smaller screens stack them below it. The
-  transparent Rice Shower mascot runs with its own camera orbit—click to pause.
+## 本地运行（上游方式）
 
-The interface theme and stage settings are remembered in your browser.
-Reduced-motion preferences are respected. Character files and background
-images you open are processed in the browser and are not uploaded.
+需要 Python 3.10+ 与支持 WebGL 2 的浏览器。模型走 Git LFS：
 
-## Character library
-
-The library lives in **`models/`** inside this project. Both views use the same
-JP models, animations and expressions. Global filters the library to characters
-and outfits released there; the JP button reveals the full collection:
-
-| Library | Characters | Outfits | Motions per outfit |
-| --- | ---: | ---: | ---: |
-| Global | 69 | 109 | 113–117 |
-| JP | 135 | 270 | 112–117 |
-
-JP names and outfit titles use English where available, retaining the original
-Japanese for search. Official Global names take precedence for shared outfits.
-Your selected view and the last outfit in each view are remembered. Each outfit
-has one model file shared by both views.
-
-Each outfit has its own folder:
-
-```text
-models/
-  jp-1030/
-    manifest.json    # Rice Shower — Rosy Dreams; names, motions and expressions
-    model.glb        # Meshes, textures, rig, animations and embedded metadata
-    physics.json     # Original cloth parameters used by the importer
-  jp-1030-40/
-    ...              # Rice Shower — Vampire Makeover!
-```
-
-The browser loads outfits on demand. The models are self-contained and do
-not need an installed copy of the game to view them.
-
-Public builds compact repeated animation data and omit transform tracks that
-stay at their rest values in every motion. Geometry, textures, expressions,
-physics metadata and all animation clips are preserved. The running mascot
-uses a smaller file containing just its running animation.
-
-Global availability and official English names are recorded in
-`tools/chibi_export/global-outfits.json`. Each manifest's `available_in` field
-controls whether it appears in Global, JP or both. There is no separate set of
-older Global models.
-
-Model binaries are configured for [Git LFS](https://git-lfs.com/) in
-`.gitattributes`. When working from a Git clone, install Git LFS and fetch
-the model files before starting the viewer. The complete library is several
-gigabytes; a browser visit only fetches the outfits you select.
-
-Fetch the library with:
-
-```sh
-git lfs install
+```bash
 git lfs pull
+python viewer.py   # 打开 http://localhost:8084
 ```
 
-A missing library after cloning usually means the GLBs are still LFS pointer
-files. `git lfs pull` retrieves the actual models. Manifests and cloth metadata
-are ordinary JSON files.
+静态站构建见上游 `build_static.py` 与 `docs/`（英文原文保留对照）。
 
-To use a different library:
+## 来源与版权
 
-```sh
-python viewer.py --models /path/to/models
-```
-
-`CHIBI_MODELS_DIR` also sets the library path; `--models` takes precedence.
-For adding or refreshing models from an installed Global or JP game, see
-[Importing models](docs/importing-models.md).
-
-## Server options
-
-The default address is `127.0.0.1:8084`. To choose a network interface and port:
-
-```sh
-python viewer.py --host 0.0.0.0 --port 8084
-```
-
-The Python server needs `viewer.py`, `web/` and the complete `models/` library,
-including the actual GLBs fetched by Git LFS. The server serves the interface,
-the character catalog and the models.
-
-For a public website, build a static version:
-
-```sh
-python build_static.py --output .local/site
-```
-
-The static site includes the full character catalog and models, with versioned
-URLs for caching. It runs without Python on the host. Local-file processing
-and GIF rendering happen in each visitor's browser. See [Hosting Chibi
-Studio](docs/hosting.md) for Nginx, HTTPS, Cloudflare and release updates.
-
-## Export and model limits
-
-GIFs can be square, portrait or landscape at 256, 512 or 768 pixels and
-10, 20 or 25 fps. Export one animation cycle or a selected duration, up to
-20 seconds. You can cancel an export, and the preview is restored afterward.
-GIF transparency has hard edges; PNG retains smooth transparent edges.
-
-GLB imports must be self-contained glTF 2 files under 80 MB. External textures
-or buffers and Draco, meshopt or KTX2 compression are not supported. Exported
-metadata preserves outfit titles, motion groups, face controls and physics
-when a character is opened directly from a file.
-
-Clothing physics is a spring-bone approximation with sphere/capsule collisions
-and loop warm-up. It does not reproduce the game's cloth engine exactly;
-wind, branched/linked chains and some collider constraints are unsupported.
-Physics is baked per selected clip, up to 30 seconds, and reused for playback,
-scrubbing and GIF export.
-
-## Development
-
-```sh
-python -m pip install -r requirements-dev.txt
-python -m pytest tests/test_viewer.py tests/test_chibi_import.py tests/test_static_build.py tests/test_optimize_glb.py -q
-```
-
-With the viewer running, the browser checks use an installed Chrome browser:
-
-```sh
-python tests/check_chibi_browser.py
-python tests/check_chibi_studio.py
-python tests/check_chibi_physics.py
-python tests/check_chibi_library.py
-python tests/check_chibi_regions.py
-python tests/check_chibi_camera.py
-```
-
-Set `CHIBI_STUDIO_URL` to check a different address. Captures and reports go
-under `.local/`. The checks cover the character library, animation and face
-controls, GIF frames and transparency, cancellation, physics, and mobile use.
-Set `CHIBI_STUDIO_REGION=jp` to run the studio/GIF checks against the JP library.
-
-```text
-viewer.py              HTTP server and character catalog
-build_static.py        Build the public website for static hosting
-deploy/                Nginx configuration and release publisher
-web/                   Browser interface, renderer, physics and GIF encoder
-models/                Included character library
-tools/chibi_export/    Optional Global / JP game importer
-tests/                 Server, importer and browser checks
-.local/                Ignored tools, configuration, caches and test output
-```
-
-## Sources and credits
-
-- [UmaViewer](https://github.com/katboi01/UmaViewer) provides the model and
-  animation loading used by the optional importer.
-- [UmaTL / Hachimi English translations](https://github.com/UmaTL/hachimi-tl-en)
-  supply English JP character names and outfit titles where an official Global
-  title is unavailable. Translations are credited to UmaTL and its contributors;
-  the original Japanese names are retained in the library. The browser does not
-  contact translation services.
-- [Three.js](https://github.com/mrdoob/three.js/tree/r180), version 0.180.0,
-  renders the 3D characters and camera controls. Its
-  [MIT license](web/vendor/three/LICENSE) is included with the library.
-- [gifenc](https://github.com/mattdesl/gifenc), version 1.0.3, encodes GIFs in
-  the browser. Its [MIT license](web/vendor/gifenc/LICENSE.md) is included.
-- [BepInEx 5](https://github.com/BepInEx/BepInEx) runs the optional exporter
-  inside a separately supplied UmaViewer Mono player.
-
-Chibi Studio is an unofficial Umamusume project. The characters, models,
-textures, animations and cloth data are third-party game content; the
-software-library licenses above do not license those assets. Game databases,
-player binaries and local configuration are kept outside the versioned files.
+- 上游作者：daftuyda，原仓库 https://github.com/daftuyda/chibi-studio ，
+  原站 https://chibi.daftuyda.moe/ 。仓库未标注许可证，汉化版保留署名与链接。
+- 角色与模型素材版权归 Cygames。本项目为同人非商用展示，请勿商用分发。
