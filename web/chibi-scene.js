@@ -186,11 +186,11 @@ export class ChibiScene {
 
   async setBackgroundImage(file) {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 20 * 1024 * 1024)
-      throw new Error('Choose a PNG, JPEG or WebP image under 20 MB.');
+      throw new Error('请选择 20 MB 以内的 PNG、JPEG 或 WebP 图片。');
     const token = ++this.backgroundImageToken;
     const image = await createImageBitmap(file);
     if (token !== this.backgroundImageToken) { image.close(); return false; }
-    if (image.width > 8192 || image.height > 8192) { image.close(); throw new Error('Please use a background no larger than 8192 pixels on either side.'); }
+    if (image.width > 8192 || image.height > 8192) { image.close(); throw new Error('背景图片长宽都不要超过 8192 像素。'); }
     this.backgroundImage?.close();
     this.backgroundImage = image;
     this.setStage({background: 'image'});
@@ -214,7 +214,7 @@ export class ChibiScene {
       mixer.stopAllAction();
       mixer.uncacheRoot(model);
       disposeModel(model);
-      throw new Error('This file has no visible character geometry.');
+      throw new Error('这个文件里没有可见的角色模型。');
     }
     this.clearModel();
     this.model = model;
@@ -378,13 +378,13 @@ export class ChibiScene {
 
   /** Deterministic frames; export speed does not depend on playback or tab visibility. */
   beginCapture(width, height, orbit = false) {
-    if (this.capturing || !this.action) throw new Error('Choose an animated character first.');
+    if (this.capturing || !this.action) throw new Error('先选一个带动作的角色。');
     const saved = {time: this.action.time, camera: this.camera.position.clone(), rotation: this.camera.quaternion.clone(),
       ratio: this.renderer.getPixelRatio(), size: this.renderer.getSize(new THREE.Vector2()), aspect: this.camera.aspect,
       closed: this.eyesClosed, enabled: this.controls.enabled};
     const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
     const context = canvas.getContext('2d', {willReadFrequently: true});
-    if (!context) throw new Error('This browser could not prepare the GIF frames.');
+    if (!context) throw new Error('这个浏览器准备不了 GIF 帧。');
     const offset = saved.camera.clone().sub(this.controls.target);
     const duration = this.action.getClip().duration;
     this.capturing = true;
