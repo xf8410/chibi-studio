@@ -10,8 +10,8 @@ export function createStudioLogo(element) {
     if (!scene) return;
     scene.playing = scene.blink = scene.controls.autoRotate = !paused;
     if (paused) scene.applyFace(false);
-    element.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} Rice Shower logo animation`);
-    element.title = `${paused ? 'Play' : 'Pause'} logo animation`;
+    element.setAttribute('aria-label', `${paused ? '播放' : '暂停'}米浴吉祥物动画`);
+    element.title = `${paused ? '播放' : '暂停'}吉祥物动画`;
   }
   function toggle() { paused = !paused; syncMotion(); }
   function motionPreference() { paused = reducedMotion.matches; syncMotion(); }
@@ -27,7 +27,7 @@ export function createStudioLogo(element) {
       let gltf;
       try {
         const response = await fetch(rice.logo_model_url || rice.model_url, {signal: request.signal, priority: 'low'});
-        if (!response.ok) throw new Error('Logo character unavailable');
+        if (!response.ok) throw new Error('吉祥物角色不可用');
         const loader = new GLTFLoader().register(parser => ({
           name: 'StudioMascot',
           beforeRoot() {
@@ -38,7 +38,7 @@ export function createStudioLogo(element) {
         gltf = await loader.parseAsync(await response.arrayBuffer(), '');
         if (disposed) { disposeModel(gltf.scene); return; }
         const run = gltf.animations.find(clip => clip.name === 'anm_min_eve_type00_run00_loop');
-        if (!run) throw new Error('Logo running animation unavailable');
+        if (!run) throw new Error('吉祥物奔跑动作不可用');
         gltf.animations = [run];
         scene = new ChibiScene(element);
         scene.setStage({background: 'transparent', platform: false, shadows: false, grid: false, lighting: false});
