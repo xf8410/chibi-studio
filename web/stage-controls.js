@@ -24,7 +24,7 @@ export function setupStageControls(scene, onError) {
     $('#background-image-field').hidden = scene.stage.background !== 'image';
     $('#lighting-controls').hidden = !scene.stage.lighting;
     $('#platform-controls').hidden = !scene.stage.platform;
-    $('#background-image-note').textContent = scene.backgroundImage ? 'Image stays in this browser session.' : 'Choose an image from your computer.';
+    $('#background-image-note').textContent = scene.backgroundImage ? '图片只留在本次浏览器会话里。' : '从你的设备里选一张图片。';
   };
   try {
     const saved = JSON.parse(localStorage.getItem('chibi-stage-v1'));
@@ -46,7 +46,7 @@ export function setupStageControls(scene, onError) {
     const file = event.target.files[0]; event.target.value = '';
     if (!file) return;
     try { if (await scene.setBackgroundImage(file)) { sync(); save(); $('#message').hidden = true; } }
-    catch (error) { onError(error.message || 'This image could not be opened.'); }
+    catch (error) { onError(error.message || '这张图片打不开。'); }
   };
   $('#reset-stage').onclick = () => {
     scene.backgroundImageToken++; scene.backgroundImage?.close(); scene.backgroundImage = null;
