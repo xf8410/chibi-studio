@@ -12,9 +12,9 @@
     const button = document.getElementById('ui-theme-toggle');
     if (!button) return;
     const next = dark ? 'light' : 'dark';
-    button.setAttribute('aria-label', `Switch to ${next} mode`);
-    button.title = `Switch to ${next} mode`;
-    document.getElementById('ui-theme-label').textContent = dark ? 'Light mode' : 'Dark mode';
+    button.setAttribute('aria-label', `切换到${dark ? '浅色' : '深色'}模式`);
+    button.title = `切换到${dark ? '浅色' : '深色'}模式`;
+    document.getElementById('ui-theme-label').textContent = dark ? '浅色模式' : '深色模式';
   }
 
   apply();
